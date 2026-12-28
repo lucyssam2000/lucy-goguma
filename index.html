@@ -201,6 +201,7 @@ img{pointer-events:none}
   box-shadow:0 2px 0 #4a2c16, inset 0 1px 0 rgba(255,240,210,.6);
 }
 .seg{flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(3px,.7vw,8px)}
+.seg.seg-2{grid-template-columns:repeat(2,1fr)}
 .seg button{
   font-family:var(--font-title); font-size:clamp(11px, min(1.95vh, 2.8vw), 19px);
   color:#4a2f1b; background:linear-gradient(180deg,#fffaf0,#efe0c1);
@@ -286,6 +287,11 @@ img{pointer-events:none}
 .hud-btn .lbl{font-size:.74em; letter-spacing:.5px}
 #endBtn{background:linear-gradient(180deg,#ef5a3f,#b12717); border-color:#ffd9a0; color:#fff6e0}
 #fsBtn{font-family:var(--font-body); font-weight:800}
+#lowBtn .lt-ico{font-size:.9em; line-height:1; display:inline-block}
+#lowBtn.on{
+  background:linear-gradient(180deg,#ffb43c,#e2721a); border-color:#fff0c0; color:#3a1c06;
+  box-shadow:0 3px 0 rgba(90,40,10,.9), 0 0 14px rgba(255,170,60,.65), inset 0 1px 0 rgba(255,240,200,.6);
+}
 .hud-brand{
   display:inline-flex; align-items:center; gap:4px;
   font-family:var(--font-title); font-size:clamp(11px, min(1.9vh, 2.2vw), 18px);
@@ -458,6 +464,42 @@ img{pointer-events:none}
   filter:drop-shadow(0 0 5px rgba(255,180,60,.8)); opacity:.9;
   animation:bulbTwinkle 1.9s ease-in-out infinite alternate;
 }
+/* 화면 높이 낮춤 모드: 상단 여유 공간을 겨울밤 야시장 밤하늘 무드로 */
+.hatch-sky{
+  position:absolute; left:0; right:0; top:0; z-index:1; pointer-events:none;
+  height:calc(100% - var(--can) * 1.27 + 6px);
+  opacity:0; transition:opacity .35s ease;
+  background:
+    radial-gradient(40% 74% at 82% 24%, rgba(255,226,150,.36), transparent 70%),
+    linear-gradient(180deg, #0a1738 0%, #122a58 40%, #1b3560 64%, rgba(27,50,88,.62) 82%, rgba(24,42,72,0) 100%);
+  overflow:hidden;
+}
+.hatch-sky::before{
+  content:""; position:absolute; left:0; right:0; top:0; bottom:24%;
+  background-image:
+    radial-gradient(circle, rgba(255,250,232,.95) 0 1.4px, transparent 2.1px),
+    radial-gradient(circle, rgba(255,232,170,.85) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle, rgba(200,226,255,.9) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle, rgba(255,255,255,.8) 0 .9px, transparent 1.5px);
+  background-size:86px 54px, 118px 74px, 66px 48px, 44px 36px;
+  background-position:12px 9px, 46px 28px, 30px 15px, 20px 30px;
+  opacity:.8; animation:hsTwinkle 2.9s ease-in-out infinite alternate;
+}
+@keyframes hsTwinkle{from{opacity:.42}to{opacity:1}}
+.hs-moon{
+  position:absolute; right:8%; top:16%; width:clamp(20px, 4.2vh, 40px); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 34% 30%, #fffce9 0%, #ffe9a2 56%, #f2be52 100%);
+  box-shadow:0 0 16px rgba(255,224,140,.85), 0 0 44px rgba(255,196,90,.45);
+}
+.hs-txt{
+  position:absolute; left:4.5%; bottom:9%; font-family:var(--font-title); font-weight:400;
+  font-size:clamp(11px, min(2.1vh, 2.6vw), 20px); color:#ffe9a8; letter-spacing:.6px; white-space:nowrap;
+  text-shadow:0 1px 0 rgba(8,14,34,.95), 0 0 12px rgba(255,200,90,.55);
+}
+body.low-mode .hatch-sky{opacity:1}
+body.low-mode .hatch{align-items:flex-end; padding-bottom:clamp(8px, 2.2vh, 22px)}
+body.low-mode .hatch-lights{opacity:1}
+body.low-mode .fire{filter:drop-shadow(0 0 8px rgba(255,150,50,.35))}
 .fever-ribbon{
   position:absolute; top:clamp(20px, 3.4vh, 36px); left:50%; z-index:7; pointer-events:none;
   transform:translateX(-50%) scale(.7); opacity:0; transition:opacity .2s, transform .2s;
@@ -859,6 +901,9 @@ img{pointer-events:none}
 /* ============================================================
    모바일 (세로)
    ============================================================ */
+@media (max-width: 860px){
+  #lowBtn .lbl{display:none}
+}
 @media (max-width: 640px){
   .start-stage{gap:clamp(4px,1.2vh,10px)}
   .title-sign h1{letter-spacing:0}
@@ -1021,6 +1066,13 @@ img{pointer-events:none}
           <label class="name-field t1"><i class="dot"></i><input id="name1" maxlength="10" value="밤고구마" aria-label="두 번째 가게 이름" autocomplete="off" spellcheck="false"></label>
         </div>
       </div>
+      <div class="menu-row">
+        <span class="menu-label">화면 높이</span>
+        <div class="seg seg-2" data-group="height">
+          <button type="button" data-val="normal" class="on">기본</button>
+          <button type="button" data-val="low">⬇️ 낮추기 (1학년)</button>
+        </div>
+      </div>
     </div>
 
     <button id="startBtn" class="start-btn" type="button">
@@ -1048,6 +1100,7 @@ img{pointer-events:none}
       <div class="bar"><div id="barFill" class="bar-fill"></div></div>
     </div>
     <div class="hud-right">
+      <button id="lowBtn" class="hud-btn" type="button" title="화면 높이 낮추기 (키 작은 친구용)" aria-label="화면 높이 낮추기" aria-pressed="false"><span class="lt-ico">📏</span><span class="lbl">낮춤</span></button>
       <button id="fsBtn" class="hud-btn" type="button" title="전체화면" aria-label="전체화면">⛶</button>
       <button id="endBtn" class="hud-btn" type="button" title="끝내기" aria-label="끝내기">✕<span class="lbl">끝내기</span></button>
     </div>
@@ -1123,9 +1176,10 @@ const EVENTS = {
   snow:   { icon: '❄️', title: '눈보라 찬스!', sub: '8초 동안 타지 않아요! 쓸어 담을 기회!' }
 };
 
-const settings = { duration: 60, speed: 'normal', names: [...DEFAULT_NAMES] };
+const settings = { duration: 60, speed: 'normal', names: [...DEFAULT_NAMES], low: false };
 let muted = false;
 try { muted = localStorage.getItem('goguma-muted') === '1'; } catch (e) {}
+try { settings.low = localStorage.getItem('goguma-low') === '1'; } catch (e) {}
 
 /* ------------------------------------------------------------
    동화풍 고구마 일러스트 (SVG)
@@ -1622,6 +1676,7 @@ function initStartControls() {
       const group = seg.dataset.group;
       if (group === 'duration') settings.duration = +btn.dataset.val;
       if (group === 'speed') settings.speed = btn.dataset.val;
+      if (group === 'height') { setLowMode(btn.dataset.val === 'low', { sound: true }); return; }
       sfx.click();
     });
   });
@@ -1644,6 +1699,7 @@ function initStartControls() {
     startGame();
   });
   $$('.sound-toggle').forEach(b => b.addEventListener('click', toggleSound));
+  $('#lowBtn').addEventListener('click', () => setLowMode(!settings.low, { sound: true }));
   pauseBtn.addEventListener('click', () => togglePause(true));
   $('#resumeBtn').addEventListener('click', () => togglePause(false));
   $('#quitBtn').addEventListener('click', () => {
@@ -1662,6 +1718,31 @@ function initStartControls() {
     $('#fsBtn').textContent = document.fullscreenElement ? '🗗' : '⛶';
     requestAnimationFrame(fitAll);
   });
+}
+/* ------------------------------------------------------------
+   화면 높이 (키 작은 1학년용 낮춤 모드)
+   ------------------------------------------------------------ */
+function updateLowUI() {
+  const on = !!settings.low;
+  document.body.classList.toggle('low-mode', on);
+  $$('.seg[data-group="height"] button').forEach(b => b.classList.toggle('on', (b.dataset.val === 'low') === on));
+  const btn = $('#lowBtn');
+  if (btn) {
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const ico = $('.lt-ico', btn);
+    if (ico) ico.textContent = on ? '⬇️' : '📏';
+    btn.title = on ? '기본 화면 높이로' : '화면 높이 낮추기 (키 작은 친구용)';
+    btn.setAttribute('aria-label', on ? '화면 높이 기본으로 되돌리기' : '화면 높이 낮추기');
+  }
+}
+function setLowMode(on, { save = true, sound = false } = {}) {
+  settings.low = !!on;
+  if (save) { try { localStorage.setItem('goguma-low', settings.low ? '1' : '0'); } catch (e) {} }
+  updateLowUI();
+  if (sound) sfx.click();
+  fitAll();
+  requestAnimationFrame(fitAll);
 }
 function toggleFullscreen() {
   try {
@@ -1702,6 +1783,7 @@ function buildArena() {
       </div>
       <div class="cooker">
         <div class="hatch">
+          <div class="hatch-sky" aria-hidden="true"><i class="hs-moon"></i><span class="hs-txt">🏮 겨울밤 야시장</span></div>
           <div class="hatch-lights" aria-hidden="true"></div>
           <div class="fever-ribbon">🔥 불꽃 피버! 수익 2배! 🔥</div>
           ${machineHTML(0)}
@@ -1766,6 +1848,9 @@ function makeTeamSlots(teamIdx) {
 }
 
 function fitAll() {
+  const low = document.body.classList.contains('low-mode');
+  const narrow = window.matchMedia('(max-width: 640px)').matches;
+  const lowRatio = narrow ? 0.72 : 0.6;
   $$('.team', arenaEl).forEach(team => {
     const hatch = $('.hatch', team);
     if (!hatch) return;
@@ -1775,7 +1860,7 @@ function fitAll() {
     const gap = parseFloat(cs.columnGap) || 0;
     if (!innerW || !innerH) return;
     const byW = (innerW - gap) / 2;
-    const byH = innerH / 1.27;
+    const byH = (innerH * (low ? lowRatio : 1)) / 1.27;
     const can = Math.max(70, Math.min(byW, byH));
     team.style.setProperty('--can', Math.round(can) + 'px');
   });
@@ -2488,6 +2573,7 @@ if (new URLSearchParams(location.search).has('debug')) {
         ambient: ambient.active, ambientBuilt: ambient.built,
         audioState: actx ? actx.state : null,
         bgmPaused: bgm.paused,
+        lowMode: settings.low,
         teams: G.teams.map((T, t) => ({
           name: T.name, score: T.score, picked: T.picked, combo: T.combo, maxCombo: T.maxCombo,
           wins: series.wins[t], canAngles: T.canAngles.slice(),
@@ -2500,7 +2586,8 @@ if (new URLSearchParams(location.search).has('debug')) {
     endEvent() { if (G.event) endEvent(); },
     forceFever() { if (G.running && !G.paused) startFever(); },
     setRemaining(sec) { if (G.running && !G.paused) G.elapsed = Math.max(0, G.duration - sec); },
-    resetSeries() { resetSeries(); }
+    resetSeries() { resetSeries(); },
+    setLow(on) { setLowMode(on); }
   };
 }
 
@@ -2511,6 +2598,7 @@ buildPreview();
 buildLegend();
 buildArena();
 initStartControls();
+updateLowUI();
 updateSoundUI();
 resizeSnow();
 requestAnimationFrame(snowLoop);
