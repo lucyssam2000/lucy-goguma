@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0e1736" />
 <title>🚚 겨울밤 군고구마 트럭</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%9A%3C/text%3E%3C/svg%3E" />
@@ -15,6 +15,8 @@
    🚚 겨울밤 군고구마 트럭 — 겨울밤 동화 마을의 따뜻한 군고구마 트럭
    ============================================================ */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* 전자칠판 터치 잠금: 텍스트 선택·길게 누르기 콜아웃·이미지/요소 드래그 차단 */
+html,body,*{user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-user-drag:none}
 :root{
   --font-title:"Jua","Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --font-body:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -23,12 +25,12 @@
   --red:#d9422f; --teal:#2b8c85; --gold:#ffc93c; --ember:#ff8a1e;
   --pv:clamp(88px, min(19vh, 26vw), 188px);
 }
-html,body{height:100%}
+html,body{height:100%; overscroll-behavior:none; touch-action:none}
 body{
   margin:0; overflow:hidden; position:fixed; inset:0;
   font-family:var(--font-body); font-weight:500; color:var(--ink);
   background:#0a1230; user-select:none; -webkit-user-select:none;
-  -webkit-touch-callout:none; touch-action:manipulation;
+  -webkit-touch-callout:none; touch-action:none; overscroll-behavior:none;
 }
 button{font-family:inherit}
 img{pointer-events:none}
@@ -1152,6 +1154,33 @@ body.low-mode .fire{filter:drop-shadow(0 0 8px rgba(255,150,50,.35))}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const rand = (a, b) => a + Math.random() * (b - a);
+
+/* ------------------------------------------------------------
+   전자칠판 터치 잠금 — 우클릭/롱프레스 메뉴·텍스트 선택·드래그·화면 밀림 차단
+   (게임의 포인터 클릭·양팀 동시 터치는 그대로 동작)
+   ------------------------------------------------------------ */
+(() => {
+  const isEditable = el => {
+    if (!el || !el.tagName) return false;
+    return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable;
+  };
+  const block = e => { e.preventDefault(); e.stopPropagation(); return false; };
+  // 우클릭·길게 누르기 컨텍스트 메뉴(뒤로/앞으로/새로고침/인쇄/검사 등) 완전 차단
+  window.addEventListener('contextmenu', block, { capture: true, passive: false });
+  document.addEventListener('contextmenu', block, { capture: true, passive: false });
+  // 이미지·요소 드래그 차단
+  window.addEventListener('dragstart', block, { capture: true, passive: false });
+  document.addEventListener('dragstart', block, { capture: true, passive: false });
+  // 텍스트 선택 시작 차단 (이름 입력칸만 예외)
+  document.addEventListener('selectstart', e => {
+    if (isEditable(e.target)) return;
+    e.preventDefault();
+    return false;
+  }, { capture: true, passive: false });
+  // 터치스크린 보조 클릭(뒤로/앞으로 등) 차단
+  document.addEventListener('auxclick', e => { e.preventDefault(); }, { capture: true, passive: false });
+  document.oncontextmenu = () => false;
+})();
 
 /* ------------------------------------------------------------
    설정 / 상수
