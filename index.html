@@ -1530,6 +1530,13 @@ function bgmPlay(reset = false) {
   if (!muted) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); }
 }
 function bgmPause() { if (bgm) { try { bgm.pause(); } catch (e) {} } }
+/* 라운드 종료·처음으로: BGM 완전 정지 (일시정지 + 맨 앞으로 되감기) */
+function bgmStop() {
+  if (!bgm) return;
+  try { bgm.pause(); } catch (e) {}
+  try { bgm.currentTime = 0; } catch (e) {}
+  bgm.volume = 0.52;
+}
 function bgmFade(vol) { if (bgm) bgm.volume = vol; }
 
 function updateSoundUI() {
@@ -1546,10 +1553,10 @@ function toggleSound() {
   updateSoundUI();
   if (!muted) {
     ac();
-    if (G.running && !G.paused) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); }
+    if (G.running && !G.paused) bgmPlay();
     sfx.click();
   }
-  ambientSync();
+  ambientSync({ immediate: true });
 }
 
 /* ------------------------------------------------------------
@@ -1646,7 +1653,7 @@ function ambientTick() {
     setTimeout(() => ambientCrackle(), 95 + Math.random() * 60);
   }
 }
-function ambientSync() {
+function ambientSync({ immediate = false } = {}) {
   const want = !!(G.running && !G.paused && !muted);
   if (want) ambientBuild();
   if (!ambient.built) return;
@@ -1654,8 +1661,17 @@ function ambientSync() {
   const c = actx;
   if (!c) return;
   const t = c.currentTime;
-  ambient.master.gain.cancelScheduledValues(t);
-  ambient.master.gain.setTargetAtTime(want ? 1 : 0, t, 0.18);
+  const g = ambient.master.gain;
+  g.cancelScheduledValues(t);
+  if (want) {
+    g.setTargetAtTime(1, t, 0.18);
+  } else if (immediate) {
+    // 결과 화면·일시정지·음소거: 20ms 안에 완전히 0으로 (사실상 즉시 차단)
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(0, t + 0.02);
+  } else {
+    g.setTargetAtTime(0, t, 0.18);
+  }
   ambient.lastTick = performance.now();
 }
 
@@ -2398,14 +2414,14 @@ function togglePause(show) {
     pauseBtn.textContent = '▶';
     pauseOverlay.classList.add('show');
     bgmPause();
-    ambientSync();
+    ambientSync({ immediate: true });
   } else {
     if (!G.paused) return;
     G.paused = false;
     G.lastTs = performance.now();
     pauseBtn.textContent = '⏸';
     pauseOverlay.classList.remove('show');
-    if (!muted) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); }
+    bgmPlay();
     ambientSync();
     sfx.click();
   }
@@ -2419,10 +2435,8 @@ function abortToStart() {
   hideBanner();
   cancelAnimationFrame(G.raf);
   pauseOverlay.classList.remove('show');
-  bgmPause();
-  try { bgm.currentTime = 0; } catch (e) {}
-  bgmFade(0.52);
-  ambientSync();
+  bgmStop();                       // '가게 앞으로' → BGM 정지 + 맨 앞으로
+  ambientSync({ immediate: true });
   resetSeries();               // '가게 앞으로' → 누적 스코어 0:0
   showScreen('start');
   requestAnimationFrame(fitAll);
@@ -2435,8 +2449,8 @@ function endGame() {
   pauseOverlay.classList.remove('show');
   clearTimeout(G.feverBannerT);
   hideBanner();
-  bgmFade(0.24);
-  ambientSync();
+  bgmStop();                         // 결과 화면 진입 즉시 BGM 완전 정지 (일시정지 + currentTime=0)
+  ambientSync({ immediate: true });  // 눈보라 바람·장작불 크래클도 즉시 차단
   // 이번 판 승수 누적 (무승부는 승수 없이 무승부 횟수만 기록)
   const A = G.teams[0], B = G.teams[1];
   if (A.score > B.score) series.wins[0]++;
@@ -2600,8 +2614,12 @@ if (new URLSearchParams(location.search).has('debug')) {
         mult: Object.assign({}, G.lastMult),
         flakes: flakes.length,
         ambient: ambient.active, ambientBuilt: ambient.built,
+        ambientGain: (ambient.master && ambient.master.gain) ? +ambient.master.gain.value.toFixed(4) : 0,
         audioState: actx ? actx.state : null,
         bgmPaused: bgm.paused,
+        bgmTime: +bgm.currentTime.toFixed(3),
+        bgmVolume: +bgm.volume.toFixed(2),
+        bgmMuted: bgm.muted,
         lowMode: settings.low,
         teams: G.teams.map((T, t) => ({
           name: T.name, score: T.score, picked: T.picked, combo: T.combo, maxCombo: T.maxCombo,
