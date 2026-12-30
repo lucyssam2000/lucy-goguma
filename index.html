@@ -1119,6 +1119,13 @@ body.low-mode .fire{filter:drop-shadow(0 0 8px rgba(255,150,50,.35))}
   .legend .chip{font-size:10px; padding:1px 6px 1px 3px}
   .menu-board{gap:3px; padding:5px 6px}
 }
+/* 세로 휴대폰: 위쪽 ❓ 놀이 방법·🔊 소리 버튼 아래로 제목 간판이 겹치지 않게 자리 확보 */
+@media (max-width: 640px) and (max-height: 840px){
+  #startScreen{padding-top:50px; padding-bottom:4px}
+  .start-stage{gap:clamp(3px,.7vh,6px)}
+  .title-sign{margin-top:0}
+  :root{--pv:clamp(90px, min(23vh, 31vw), 200px)}
+}
 @media (min-width: 641px) and (max-height: 760px){
   .start-stage{gap:4px}
   .title-sign{margin-top:14px}
@@ -1333,7 +1340,7 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
     <button id="startBtn" class="start-btn" type="button">
       <span class="spud">🍠</span> 고구마 사세요
     </button>
-    <button id="soloBtn" class="solo-btn" type="button" aria-label="1인으로 연습해 보기">👤 1인으로 연습해 보기</button>
+    <button id="soloBtn" class="solo-btn" type="button" aria-label="1인 모드 플레이">👤 1인 모드 플레이</button>
   </div>
 </section>
 
