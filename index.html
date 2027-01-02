@@ -67,6 +67,8 @@ img{pointer-events:none}
   flex-direction:column; align-items:center; justify-content:center;
 }
 .screen.show{display:flex; animation:screenIn .32s ease both}
+/* 하단 저작권 안내 자리 (내용은 가운데 정렬 유지) */
+#startScreen{padding-bottom:clamp(28px, 4vh, 44px)}
 @keyframes screenIn{from{opacity:0}to{opacity:1}}
 
 /* ============================================================
@@ -1121,7 +1123,7 @@ body.low-mode .fire{filter:drop-shadow(0 0 8px rgba(255,150,50,.35))}
 }
 /* 세로 휴대폰: 위쪽 ❓ 놀이 방법·🔊 소리 버튼 아래로 제목 간판이 겹치지 않게 자리 확보 */
 @media (max-width: 640px) and (max-height: 840px){
-  #startScreen{padding-top:50px; padding-bottom:4px}
+  #startScreen{padding-top:50px; padding-bottom:30px}
   .start-stage{gap:clamp(3px,.7vh,6px)}
   .title-sign{margin-top:0}
   :root{--pv:clamp(90px, min(23vh, 31vw), 200px)}
@@ -1168,6 +1170,8 @@ body.low-mode .fire{filter:drop-shadow(0 0 8px rgba(255,150,50,.35))}
   touch-action:none; white-space:nowrap;
 }
 .solo-btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(16,10,30,.9)}
+/* 1인·2인 플레이 모드 토글: 좁은 폰에서도 두 버튼이 나란히 한 줄로 */
+#modeSeg button{white-space:nowrap; font-size:clamp(11px, min(1.62dvh, 3.05vw), 14px); letter-spacing:-.02em; padding-left:2px; padding-right:2px}
 /* 1인: 상대 팀 패널을 숨기고 1팀 무대를 화면 가득 */
 body.solo-mode .arena{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
 body.solo-mode .team1{display:none}
@@ -1201,9 +1205,43 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
 @media (max-height: 480px) and (orientation: landscape){
   .solo-btn{font-size:15px; padding:2px 16px}
 }
+
+/* ============================================================
+   저작권 3종 — ① 연보라 워터마크 · ② 사용 약속 모달 · ③ 하단 안내
+   ============================================================ */
+#copyrightWatermark{position:fixed;inset:-20%;z-index:15;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:64px;transform:rotate(-24deg);-webkit-user-select:none;user-select:none}
+#copyrightWatermark span{font-family:'Pretendard','Noto Sans KR',sans-serif;font-weight:800;font-size:18px;letter-spacing:.09em;color:rgba(150,118,208,.055);white-space:nowrap;line-height:1}
+.promise-modal{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 35%,rgba(190,170,255,.42),rgba(58,38,92,.74));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s ease}
+.promise-modal[hidden]{display:none}
+.promise-modal.show{opacity:1}
+.promise-card{width:min(100%,372px);padding:16px 16px 14px;border-radius:28px;text-align:center;background:linear-gradient(180deg,#fffdf9 0%,#f1eaff 100%);border:3.5px solid #b9a6ef;box-shadow:0 10px 0 rgba(110,84,190,.28),0 22px 46px rgba(40,26,80,.5);display:flex;flex-direction:column;align-items:center;gap:8px;transform:translateY(14px) scale(.94);transition:transform .32s cubic-bezier(.25,1.4,.45,1)}
+.promise-modal.show .promise-card{transform:translateY(0) scale(1)}
+.promise-heart{font-size:42px;line-height:1;filter:drop-shadow(0 2px 3px rgba(90,60,160,.3))}
+.promise-title{margin:0;font-weight:800;font-size:27px;line-height:1.1;color:#5b3fa8;letter-spacing:-.01em}
+.promise-pill{display:flex;align-items:center;justify-content:center;width:100%;font-weight:700;font-size:15px;line-height:1.32;padding:8px 8px;border-radius:18px;white-space:nowrap;letter-spacing:-.02em}
+.promise-pill.free{background:#e4f7ea;color:#1f7a4c;border:1.6px solid #a9dfc0}
+.promise-pill.ban{background:#ffe4e8;color:#b3264a;border:1.6px solid #f6b3bc}
+.promise-btn{width:100%;margin-top:2px;font-weight:800;font-size:19px;line-height:1.1;padding:13px 10px 12px;border-radius:999px;color:#fff;background:linear-gradient(180deg,#a892f5 0%,#7c62e0 100%);border:2px solid #5f48bf;box-shadow:0 4px 0 #4a35a0;white-space:nowrap;cursor:pointer;transition:transform .07s,box-shadow .07s}
+.promise-btn:active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.promise-note{font-weight:700;font-size:12px;color:#6b5a8a;line-height:1.25;white-space:nowrap}
+.promise-copy{font-weight:600;font-size:10px;color:#9a8cb8;line-height:1.2;white-space:nowrap}
+.copy-line{position:fixed;left:50%;bottom:calc(clamp(3px,.6dvh,8px) + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;text-align:center;pointer-events:none;width:max-content;max-width:100vw;padding:2px 10px;border-radius:12px;background:rgba(255,250,238,.68);color:rgba(84,52,28,.9);text-shadow:0 1px 0 rgba(255,252,240,.9);font-family:'Pretendard','Noto Sans KR',sans-serif;font-weight:700;font-size:clamp(7.5px,min(2.02vw,1.22dvh),10px);letter-spacing:-.01em;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:1px}
+.copy-line span{white-space:nowrap}
 </style>
 </head>
 <body>
+<div id="copyrightWatermark" aria-hidden="true"></div>
+<div id="promiseModal" class="promise-modal" role="dialog" aria-modal="true" aria-labelledby="promiseTitle" hidden>
+  <div class="promise-card">
+    <div class="promise-heart" aria-hidden="true">💜</div>
+    <h2 class="promise-title" id="promiseTitle">사용 약속</h2>
+    <div class="promise-pill free">학교 · 유치원 · 가정에서는<br>마음껏 무료로 놀 수 있어요</div>
+    <div class="promise-pill ban">유료 강의 · 학원 사용과<br>재배포는 하지 않기로 약속해요</div>
+    <button id="promiseOk" class="promise-btn" type="button">약속하고 들어가기</button>
+    <div class="promise-note">유료 강의·기관 사용은 인스타 DM 문의</div>
+    <div class="promise-copy">© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000)</div>
+  </div>
+</div>
 <!-- 모든 SVG가 함께 쓰는 그라디언트 정의 (숨긴 화면 안에 두면 안 됨!) -->
 <svg id="svgDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
   <defs>
@@ -1271,8 +1309,8 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
 
 <!-- ================= 시작 화면 ================= -->
 <section id="startScreen" class="screen show">
-  <button class="sound-pill sound-toggle" type="button" aria-label="소리 켜기/끄기">
-    <span class="snd-ico">🔊</span><span class="lbl">소리</span>
+  <button class="sound-pill sound-toggle" type="button" aria-label="소리 켜기/끄기" aria-pressed="false">
+    <span class="snd-ico">🔇</span><span class="lbl">소리</span>
   </button>
   <button class="sound-pill help-pill" type="button" id="startHelpBtn" aria-label="놀이 방법">
     <span class="hp-ico">❓</span><span class="lbl">놀이 방법</span>
@@ -1305,20 +1343,27 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
     <div class="legend" id="legend"></div>
 
     <div class="menu-board">
-      <div class="menu-row">
-        <span class="menu-label">장사 시간</span>
-        <div class="seg" data-group="duration">
-          <button type="button" data-val="30" class="on">30초</button>
-          <button type="button" data-val="60">1분</button>
-          <button type="button" data-val="120">2분</button>
+      <div class="menu-row mode-row">
+        <span class="menu-label">모드</span>
+        <div class="seg mode" id="modeSeg" data-group="mode">
+          <button type="button" data-val="solo" data-mode="solo" class="on">👤 1인 플레이 모드</button>
+          <button type="button" data-val="duel" data-mode="duel">👥 2인 플레이 모드</button>
         </div>
       </div>
       <div class="menu-row">
         <span class="menu-label">통 돌리기</span>
         <div class="seg" data-group="speed">
-          <button type="button" data-val="slow">느리게</button>
-          <button type="button" data-val="normal" class="on">보통</button>
+          <button type="button" data-val="slow" class="on">느리게</button>
+          <button type="button" data-val="normal">보통</button>
           <button type="button" data-val="fast">빠르게</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span class="menu-label">장사 시간</span>
+        <div class="seg" data-group="duration">
+          <button type="button" data-val="20" class="on">20초</button>
+          <button type="button" data-val="60">1분</button>
+          <button type="button" data-val="120">2분</button>
         </div>
       </div>
       <div class="menu-row">
@@ -1340,7 +1385,11 @@ body.solo-mode .result-cards{grid-template-columns:1fr;width:min(560px,100%)}
     <button id="startBtn" class="start-btn" type="button">
       <span class="spud">🍠</span> 고구마 사세요
     </button>
-    <button id="soloBtn" class="solo-btn" type="button" aria-label="1인 모드 플레이">👤 1인 모드 플레이</button>
+  </div>
+  <!-- 저작권 3종 ③ 하단 안내 -->
+  <div class="copy-line">
+    <span>© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000) · 학교·유치원·가정에서 무료로 마음껏 놀아요</span>
+    <span>유료 강의·기관 사용은 인스타 DM 문의</span>
   </div>
 </section>
 
@@ -1515,13 +1564,13 @@ const EVENTS = {
   snow:   { icon: '❄️', title: '눈보라 찬스!', sub: '8초 동안 타지 않아요! 쓸어 담을 기회!' }
 };
 
-const settings = { duration: 30, speed: 'normal', names: [...DEFAULT_NAMES], low: false };
-let muted = false;
-try { muted = localStorage.getItem('goguma-muted') === '1'; } catch (e) {}
-try { settings.low = localStorage.getItem('goguma-low') === '1'; } catch (e) {}
+const settings = { duration: 20, speed: 'slow', names: [...DEFAULT_NAMES], low: false };
+let muted = true;   /* 🔇 소리 기본 OFF — 직접 소리 버튼을 눌러야 켜짐 */
+/* 시작 화면 기본값(느리게 · 20초 · 기본 화면)은 저장값으로 덮지 않는다 — 페이지를 열 때마다 왼쪽 첫 버튼으로 시작 */
 
-/* 👤 1인 연습 모드 (기본은 2인 대결) + localStorage 최고 기록 */
+/* 👤 1인 플레이 모드 (시작 화면 모드 선택) + localStorage 최고 기록 */
 let solo = false;
+let modeSel = 'solo';   /* 시작 화면에서 고른 플레이 모드 — 기본은 왼쪽 첫 버튼(1인 플레이 모드) */
 const STORE_SOLO_BEST = 'goguma-solo-best-v1';
 const soloBest = { picked: 0, score: 0 };
 let soloNewRecord = false;
@@ -2085,12 +2134,14 @@ function buildLegend() {
 }
 
 function initStartControls() {
+  $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === modeSel));
   $$('.seg').forEach(seg => {
     seg.addEventListener('click', e => {
       const btn = e.target.closest('button');
       if (!btn) return;
       $$('button', seg).forEach(b => b.classList.toggle('on', b === btn));
       const group = seg.dataset.group;
+      if (group === 'mode') modeSel = btn.dataset.mode === 'solo' ? 'solo' : 'duel';
       if (group === 'duration') settings.duration = +btn.dataset.val;
       if (group === 'speed') settings.speed = btn.dataset.val;
       if (group === 'height') { setLowMode(btn.dataset.val === 'low', { sound: true }); return; }
@@ -2113,15 +2164,7 @@ function initStartControls() {
     $('#name0').value = settings.names[0];
     $('#name1').value = settings.names[1];
     sfx.click();
-    startGame('duel');
-  });
-  $('#soloBtn').addEventListener('click', () => {
-    ac();
-    readNames();
-    $('#name0').value = settings.names[0];
-    $('#name1').value = settings.names[1];
-    sfx.click();
-    startGame('solo');
+    startGame(modeSel);
   });
   $$('.sound-toggle').forEach(b => b.addEventListener('click', toggleSound));
   $('#lowBtn').addEventListener('click', () => setLowMode(!settings.low, { sound: true }));
@@ -3238,8 +3281,19 @@ if (window.visualViewport) {
     if (screens.game.classList.contains('show')) fitAll();
   });
 }
+/* 🔇 앱을 나가거나 숨기거나 닫을 때: BGM·눈보라·장작불·효과음·말소리 전부 즉시 정지 */
+function hardSilence() {
+  bgmPause();
+  ambientSync({ immediate: true });
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+  try { if (actx && actx.state === 'running') actx.suspend(); } catch (e) {}
+}
+window.addEventListener('pagehide', hardSilence);
+window.addEventListener('beforeunload', hardSilence);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && G.running && !G.paused) togglePause(true);
+  if (!document.hidden) return;
+  if (G.running && !G.paused) togglePause(true);
+  hardSilence();
 });
 window.addEventListener('orientationchange', () => setTimeout(() => { resizeSnow(); fitAll(); }, 150));
 
@@ -3253,7 +3307,7 @@ if (new URLSearchParams(location.search).has('debug')) {
       return {
         running: G.running, paused: G.paused,
         elapsed: +G.elapsed.toFixed(2), remaining: +remaining.toFixed(2),
-        duration: G.duration, fever: G.fever, feverWindow: G.feverWindow,
+        duration: G.duration, speed: settings.speed, fever: G.fever, feverWindow: G.feverWindow,
         event: G.event ? { type: G.event.type, left: +(G.event.end - G.elapsed).toFixed(2) } : null,
         eventPlan: G.eventPlan.slice(), eventTypes: G.eventTypes.slice(), eventIndex: G.eventIndex,
         fireLow: G.fireLow, fireNextAt: +G.fireNextAt.toFixed(2), woodNeed: G.woodNeed,
@@ -3269,6 +3323,7 @@ if (new URLSearchParams(location.search).has('debug')) {
         bgmTime: +bgm.currentTime.toFixed(3),
         bgmVolume: +bgm.volume.toFixed(2),
         bgmMuted: bgm.muted,
+        muted,
         lowMode: settings.low,
         solo, soloNewRecord, soloBest: { ...soloBest },
         teams: G.teams.map((T, t) => ({
@@ -3322,6 +3377,40 @@ updateSoundUI();
 resizeSnow();
 requestAnimationFrame(snowLoop);
 requestAnimationFrame(fitAll);
+})();
+</script>
+<script>
+/* 저작권 3종 — ① 연보라 워터마크 · ② 첫 방문 1회 「사용 약속」 확인 모달 · ③ 하단 안내 */
+(() => {
+  'use strict';
+  const YEAR = 2027, KEY = 'goguma-promise-v1', MARK = '@lucy_ssam_2000';
+  const wm = document.getElementById('copyrightWatermark');
+  if (wm && !wm.childElementCount) {
+    const row = Array(4).fill(MARK).join('      ');
+    let html = '';
+    for (let i = 0; i < 9; i++) html += '<span>' + row + '</span>';
+    wm.innerHTML = html;
+  }
+  document.querySelectorAll('.js-year').forEach(el => { el.textContent = String(YEAR); });
+  const el = document.getElementById('promiseModal');
+  if (!el) return;
+  let stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored === '1') { el.hidden = true; return; }
+  el.hidden = false;
+  requestAnimationFrame(() => el.classList.add('show'));
+  const btn = document.getElementById('promiseOk');
+  let closed = false;
+  const close = () => {
+    if (el.hidden || closed) return;
+    closed = true;
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    el.classList.remove('show');
+    setTimeout(() => { el.hidden = true; }, 280);
+  };
+  btn.addEventListener('click', close);
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); close(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') close(); });
 })();
 </script>
 </body>
